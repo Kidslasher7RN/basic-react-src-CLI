@@ -1,3 +1,5 @@
+// #!/usr/bin/env node
+
 import fs from "node:fs/promises";
 import path from "node:path";
 
@@ -7,8 +9,10 @@ function cl(...args) {
 
 const reactPath = path.join(import.meta.dirname, "purak-e-react");
 
-async function inspectFolder(reactPath, isDetail) {
-  const items = await fs.readdir(reactPath, "src", {withFileTypes: isDetail});
+async function inspectFolder(reactPath, isDetail = false) {
+  const items = await fs.readdir(path.join(reactPath, "src"), {
+    withFileTypes: isDetail,
+  });
 
   for (const item of items) {
     if (item.isFile()) {
@@ -19,26 +23,43 @@ async function inspectFolder(reactPath, isDetail) {
   }
 }
 
-// inspectFolder(reactPath, true);
-
-async function destroyItemsFolder(reactPath) {
+async function resetFolder(reactPath) {
   console.log(reactPath);
-  const items = await fs.readdir(reactPath, "src", {withFileTypes: true});
+  const items = await fs.readdir(path.join(reactPath, "src"), {
+    withFileTypes: true,
+  });
 
-  for (const item of items) {
-    if (item.isFile()) {
-      await fs.unlink(path.join(reactPath, item.name));
-      cl(item.name, "deleted");
-    } else if (item.isDirectory()) {
-      await fs.rm(reactPath, {recursive: true, force: true});
-      cl(item.name, "deleted");
-    }
-  }
+  const folder = items.filter((item) => item.isDirectory());
+  cl(folder);
 }
-// destroyItemsFolder(reactPath);
 
 async function recreateFolder(reactPath) {
-  cl(reactPath);
+  const folders = [
+    "components",
+    "pages",
+    "layouts",
+    "fragments",
+    "hooks",
+    "services",
+    "utils",
+    "assets",
+    "store",
+  ];
+
+  folders.forEach(async (folderName) => {
+    const result = await fs.mkdir(path.join(reactPath, "src", folderName), {
+      recursive: true,
+    });
+
+    result
+      ? cl("[folder] succesfully created : ", result)
+      : cl(
+          `[folder] ${folderName} has already existed at ${path.join(reactPath, "src", folderName)}`,
+        );
+  });
 }
 
-recreateFolder(reactPath);
+// inspectFolder(reactPath, true);
+resetFolder(reactPath);
+// recreateFolder(reactPath);
+// cl(reactPath);
