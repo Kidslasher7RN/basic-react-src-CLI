@@ -19,5 +19,8 @@
   },
   "bin": {
     "refs": "index.js"
+  },
+  "dependencies": {
+    "yargs": "^18.0.0"
   }
 }
