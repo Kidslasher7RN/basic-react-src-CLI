@@ -11,16 +11,20 @@ function cl(...args) {
 
 const reactPath = path.join(import.meta.dirname, "purak-e-react");
 
-async function inspectFolder(reactPath, isDetail = false) {
+async function inspectFolder(reactPath, isDetail) {
   const items = await fs.readdir(path.join(reactPath, "src"), {
     withFileTypes: isDetail,
   });
 
   for (const item of items) {
-    if (item.isFile()) {
-      console.log("📄 File:", item.name);
-    } else if (item.isDirectory()) {
-      console.log("📁 Folder:", item.name);
+    if (isDetail) {
+      if (item.isFile()) {
+        cl("📄 File:", item);
+      } else if (item.isDirectory()) {
+        cl("📁 Folder:", item);
+      }
+    } else {
+      cl(item);
     }
   }
 }
@@ -40,7 +44,7 @@ async function resetFolder(reactPath) {
   });
 }
 
-async function createFolder(reactPath, {snippets} = {snippets: false}) {
+async function createFolder(reactPath, format, snippets) {
   const folders = [
     "components",
     "pages",
@@ -54,28 +58,22 @@ async function createFolder(reactPath, {snippets} = {snippets: false}) {
     "contexts",
   ];
 
-  //   folders.forEach(async (folderName) => {
-  //     const result = await fs.mkdir(path.join(reactPath, "src", folderName), {
-  //       recursive: true,
-  //     });
+    folders.forEach(async (folderName) => {
+      const result = await fs.mkdir(path.join(reactPath, "src", folderName), {
+        recursive: true,
+      });
 
-  //     result
-  //       ? cl("[create] succesfully created : ", result)
-  //       : cl(
-  //           `[folder] ${folderName} has already existed at ${path.join(reactPath, "src", folderName)}`,
-  //         );
-  //   });
-  cl(snippets);
+      result
+        ? cl("[create] succesfully created : ", result)
+        : cl(
+            `[folder] ${folderName} has already existed at ${path.join(reactPath, "src", folderName)}`,
+          );
+    });
+  cl(format, snippets);
 }
 
-// inspectFolder(reactPath, true);
 // resetFolder(reactPath);
 // createFolder(reactPath, {snippets: true});
-
-// cl(reactPath);
-
-// const argv = yargs(hideBin(process.argv)).argv;
-// cl(argv);
 
 // .command(
 //   commandName,
@@ -86,7 +84,7 @@ async function createFolder(reactPath, {snippets} = {snippets: false}) {
 
 yargs(hideBin(process.argv))
   .command(
-    "create <format> <snippets>", //refs create <the format you wanted> <snippets : true/false>
+    "create [format] [snippets]", //refs create <the format you wanted> <snippets : true/false>
     "create folder snippets",
     (yargs) => {
       return yargs
@@ -94,19 +92,21 @@ yargs(hideBin(process.argv))
           type: "string",
           demandOption: false,
           describe: "choose format that you prefer (available on README)",
+          default: "basic",
         })
         .option("snippets", {
           type: "boolean",
           demandOption: false,
           describe: "add snippets inside folder for guidance",
+          default: false,
         });
     },
     (argv) => {
-      cl(argv);
+      createFolder(reactPath, argv.format, argv.snippets);
     },
   )
   .command(
-    "inspect <detail>",
+    "inspect [detail]", //refs inspect [detail : true/false] (optional)
     "inspect react src directory",
     (yargs) => {
       return yargs.option("detail", {
@@ -117,7 +117,25 @@ yargs(hideBin(process.argv))
       });
     },
     (argv) => {
-      cl(argv);
+      inspectFolder(reactPath, argv.detail);
+    },
+  )
+  .command(
+    "reset",
+    "reset <true/false>",
+    (yargs) => {
+      return yargs.option("confirm", {
+        type: "boolean",
+        demandOption: true,
+        describe: "confirm to reset the folder <true/false>",
+      });
+    },
+    (argv) => {
+      if (argv.confirm) {
+        resetFolder(reactPath);
+      } else {
+        return 0;
+      }
     },
   )
   .help()
