@@ -1,0 +1,20 @@
+{
+  "name": "basic-react-src",
+  "version": "1.0.0",
+  "description": "creates basic/common react structure",
+  "homepage": "https://github.com/Kidslasher7RN/basic-react-src-CLI#readme",
+  "bugs": {
+    "url": "https://github.com/Kidslasher7RN/basic-react-src-CLI/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Kidslasher7RN/basic-react-src-CLI.git"
+  },
+  "license": "MIT",
+  "author": "Kidslasher7RN",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  }
+}
